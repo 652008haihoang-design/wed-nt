@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>App Nhắn Tin ✨ Trò Chuyện Cute & Vui Nhộn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #e0f2fe 100%);
+      color: #3b2847;
+      overflow: hidden;
+    }
+    /* Thanh cuộn kẹo ngọt */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(236, 72, 153, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(236, 72, 153, 0.6);
+    }
+    .msg-bubble-in {
+      background-color: #ffffff;
+      color: #3b2847;
+      border: 2px solid #fbcfe8;
+      border-bottom-left-radius: 6px;
+    }
+    .msg-bubble-out {
+      background: linear-gradient(135deg, #ff5e9c 0%, #a855f7 100%);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+    .cute-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="h-dvh w-screen overflow-hidden select-none sm:select-auto">
+
+  <!-- Toast thông báo nổi -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 1: ĐĂNG NHẬP / ĐĂNG KÝ (GIAO DIỆN CUTE VUI NHỘN)             -->
+  <!-- ===================================================================== -->
+  <div id="authScreen" class="h-full w-full flex items-center justify-center p-4 bg-gradient-to-br from-pink-100 via-purple-50 to-amber-50 overflow-y-auto relative">
+    <!-- Trang trí bong bóng cute nền -->
+    <div class="fixed top-8 left-8 text-4xl opacity-40 cute-float pointer-events-none">🌸</div>
+    <div class="fixed bottom-10 right-8 text-4xl opacity-40 cute-float pointer-events-none" style="animation-delay: 1s;">🧸</div>
+    <div class="fixed top-16 right-12 text-3xl opacity-40 cute-float pointer-events-none" style="animation-delay: 1.8s;">✨</div>
+
+    <div class="w-full max-w-md bg-white/95 backdrop-blur rounded-[32px] shadow-2xl shadow-pink-200/60 border-4 border-pink-200 p-6 sm:p-8 my-auto relative z-10">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-pink-500 via-rose-400 to-amber-300 flex items-center justify-center text-4xl shadow-lg shadow-pink-400/30 mb-3 cute-float border-4 border-white">
+          💌
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent tracking-tight">
+          App Nhắn Tin
+        </h1>
+        <p class="text-sm text-pink-500 font-bold mt-1">Góc nhỏ trò chuyện siêu vui cùng hội bạn thân 🎀</p>
+      </div>
+
+      <!-- Chuyển tab Đăng nhập / Đăng ký -->
+      <div class="grid grid-cols-2 bg-pink-50 p-1.5 rounded-2xl mb-5 border border-pink-100">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-extrabold rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm transition">
+          🔑 Đăng nhập
+        </button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-extrabold rounded-xl text-pink-600 hover:text-pink-800 transition">
+          ✨ Đăng ký mới
+        </button>
+      </div>
+
+      <!-- Form Đăng Nhập -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1.5">📱 Tên đăng nhập hoặc Số điện thoại</label>
+          <input type="text" id="loginIdentifier" required placeholder="VD: bebi hoặc 0912345678"
+            class="w-full px-4 py-3 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1.5">🔒 Mật khẩu</label>
+          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu bí mật..."
+            class="w-full px-4 py-3 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1.5">🛡️ Xác nhận lại mật khẩu</label>
+          <input type="password" id="loginConfirmPassword" required placeholder="Nhập lại mật khẩu để xác nhận"
+            class="w-full px-4 py-3 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+          <input type="checkbox" id="rememberSession" checked class="w-4 h-4 rounded accent-pink-500" />
+          <span class="text-xs font-bold text-slate-600">Ghi nhớ mình để lần sau vào thẳng luôn nhé! 🌈</span>
+        </label>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 hover:opacity-95 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-pink-500/30 transition">
+          🚀 Vào App Nhắn Tin Ngay
+        </button>
+      </form>
+
+      <!-- Form Đăng Ký -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1">📞 Số điện thoại</label>
+          <input type="tel" id="regPhone" required placeholder="VD: 0987654321"
+            class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1">🧸 Tên đăng nhập (Biệt danh dễ thương)</label>
+          <input type="text" id="regUsername" required maxlength="30" placeholder="VD: Mèo Mập Cute"
+            class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1">🔒 Mật khẩu</label>
+          <input type="password" id="regPassword" required minlength="4" placeholder="Ít nhất 4 ký tự"
+            class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-1">🛡️ Xác nhận lại mật khẩu</label>
+          <input type="password" id="regConfirmPassword" required minlength="4" placeholder="Nhập lại mật khẩu khớp ở trên"
+            class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border-2 border-pink-100 focus:bg-white focus:border-pink-400 focus:ring-4 focus:ring-pink-400/15 outline-none text-sm font-bold transition" />
+        </div>
+
+        <button type="submit" id="registerSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:opacity-95 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-pink-500/30 transition mt-2">
+          🎉 Tạo Tài Khoản & Bắt Đầu Tám
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 2: GIAO DIỆN APP NHẮN TIN CHÍNH (CUTE & VUI NHỘN)            -->
+  <!-- ===================================================================== -->
+  <div id="messengerScreen" class="hidden h-full w-full flex bg-white overflow-hidden">
+
+    <!-- CỘT TRÁI: DANH SÁCH BẠN BÈ, TÌM KIẾM & LỜI MỜI KẾT BẠN -->
+    <aside id="sidebarPanel" class="w-full md:w-[370px] lg:w-[400px] h-full flex flex-col border-r-2 border-pink-100 bg-gradient-to-b from-pink-50/70 via-white to-purple-50/40 shrink-0">
+      
+      <!-- Tiêu đề app nhỏ xinh -->
+      <div class="px-4 pt-3 pb-1 flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 text-sm font-black bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+          💌 App Nhắn Tin
+        </span>
+        <span class="text-[11px] font-extrabold text-pink-500 bg-pink-100 px-2.5 py-0.5 rounded-full">Online 24/7 ✨</span>
+      </div>
+
+      <!-- Header hồ sơ cá nhân + Nút đăng xuất -->
+      <div class="px-4 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="myAvatar" class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-400 to-amber-300 text-white font-black flex items-center justify-center text-base shadow-md shadow-pink-200 border-2 border-white shrink-0">
+            U
+          </div>
+          <div class="min-w-0">
+            <h2 id="myDisplayName" class="font-extrabold text-base text-slate-800 truncate">Người dùng</h2>
+            <p id="myDisplayPhone" class="text-xs text-pink-500 font-bold truncate">0900000000</p>
+          </div>
+        </div>
+
+        <button onclick="handleLogout()" title="Đăng xuất" class="px-3 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold flex items-center gap-1 transition shrink-0">
+          <span>Thoát</span>
+          <span>👋</span>
+        </button>
+      </div>
+
+      <!-- Thanh tìm kiếm người dùng / bạn bè theo Tên đăng nhập hoặc Số điện thoại -->
+      <div class="px-4 py-2">
+        <div class="relative flex items-center">
+          <span class="absolute left-3.5 text-sm pointer-events-none">🔍</span>
+          <input type="text" id="globalSearchInput" oninput="renderSidebarLists()" placeholder="Tìm bạn qua tên hoặc số điện thoại..."
+            class="w-full pl-10 pr-8 py-2.5 rounded-full bg-white focus:ring-4 focus:ring-pink-400/20 border-2 border-pink-200 focus:border-pink-400 outline-none text-sm font-bold text-slate-700 placeholder-pink-300 transition shadow-sm" />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 text-pink-400 hover:text-pink-600 text-xs font-black">✕</button>
+        </div>
+      </div>
+
+      <!-- Các tab điều hướng: Bạn bè / Lời mời / Tìm người -->
+      <div class="px-4 pt-1 pb-2.5 grid grid-cols-3 gap-1.5 border-b-2 border-pink-100">
+        <button id="navChatsBtn" onclick="switchSidebarTab('chats')" class="py-2 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm flex items-center justify-center gap-1 transition">
+          <span>💬 Bạn bè</span>
+          <span id="friendCountBadge" class="bg-white text-pink-600 text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+        <button id="navRequestsBtn" onclick="switchSidebarTab('requests')" class="py-2 rounded-2xl text-xs font-extrabold bg-white text-pink-600 border border-pink-100 hover:bg-pink-50 flex items-center justify-center gap-1 transition relative">
+          <span>💌 Lời mời</span>
+          <span id="incomingCountBadge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+        <button id="navDiscoverBtn" onclick="switchSidebarTab('discover')" class="py-2 rounded-2xl text-xs font-extrabold bg-white text-pink-600 border border-pink-100 hover:bg-pink-50 flex items-center justify-center gap-1 transition">
+          <span>🌟 Tìm bạn</span>
+        </button>
+      </div>
+
+      <!-- Nội dung danh sách cuộn -->
+      <div id="sidebarScrollArea" class="flex-1 overflow-y-auto px-2.5 py-2 space-y-1.5">
+        <!-- Render động bằng JavaScript -->
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: KHUNG CHAT 1-1 THỜI GIAN THỰC -->
+    <main id="chatPanel" class="hidden md:flex flex-1 flex-col h-full bg-white relative">
+      
+      <!-- Trạng thái chưa chọn đoạn chat nào -->
+      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-pink-50/60 via-purple-50/40 to-amber-50/50">
+        <div class="w-24 h-24 rounded-[32px] bg-gradient-to-tr from-pink-400 to-amber-300 text-5xl flex items-center justify-center mb-4 shadow-xl shadow-pink-200 border-4 border-white cute-float">
+          🧸
+        </div>
+        <h3 class="text-xl font-black text-slate-800">Chọn một người bạn để bắt đầu tám chuyện! ✨</h3>
+        <p class="text-sm text-slate-500 font-semibold max-w-xs mt-1.5">
+          Gõ tên hoặc số điện thoại ở thanh tìm kiếm bên trái để kết bạn không giới hạn và gửi ảnh, gửi file siêu nhanh nhé!
+        </p>
+      </div>
+
+      <!-- Khung chat đang mở với 1 người bạn -->
+      <div id="activeChatBox" class="hidden flex-1 flex-col h-full">
+        
+        <!-- Header cuộc trò chuyện -->
+        <div class="h-16 px-4 border-b-2 border-pink-100 flex items-center justify-between bg-gradient-to-r from-pink-50/90 via-white to-purple-50/90 backdrop-blur shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Nút quay lại trên điện thoại -->
+            <button onclick="closeMobileChat()" class="md:hidden w-9 h-9 rounded-2xl bg-pink-100 hover:bg-pink-200 flex items-center justify-center text-pink-600 font-black shrink-0">
+              ←
+            </button>
+
+            <div class="relative shrink-0">
+              <div id="chatPartnerAvatar" class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 text-white font-black flex items-center justify-center text-sm shadow-sm border-2 border-white">
+                B
+              </div>
+              <span id="chatPartnerOnlineDot" class="hidden w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-white absolute -bottom-0.5 -right-0.5"></span>
+            </div>
+
+            <div class="min-w-0">
+              <h3 id="chatPartnerName" class="font-extrabold text-sm sm:text-base text-slate-800 truncate">Tên bạn bè</h3>
+              <p id="chatPartnerSub" class="text-[11px] sm:text-xs text-pink-500 font-bold truncate">Đã kết bạn • Sẵn sàng trò chuyện 💕</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-pink-100 text-pink-600 px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+              Trực tiếp ✨
+            </span>
+          </div>
+        </div>
+
+        <!-- Khu vực hiển thị tin nhắn -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-pink-50/30 via-purple-50/20 to-amber-50/30">
+          <!-- Tin nhắn sẽ được render tại đây -->
+        </div>
+
+        <!-- Thanh Sticker / Emoji vui nhộn -->
+        <div id="quickEmojiBar" class="px-4 py-1.5 bg-pink-50/60 border-t border-pink-100 flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <span class="text-[11px] font-extrabold text-pink-500 shrink-0">Cảm xúc:</span>
+          <button type="button" onclick="sendQuickEmoji('❤️')" class="text-xl hover:scale-125 active:scale-95 transition px-1">❤️</button>
+          <button type="button" onclick="sendQuickEmoji('🤣')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🤣</button>
+          <button type="button" onclick="sendQuickEmoji('🥰')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🥰</button>
+          <button type="button" onclick="sendQuickEmoji('🥳')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🥳</button>
+          <button type="button" onclick="sendQuickEmoji('🧸')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🧸</button>
+          <button type="button" onclick="sendQuickEmoji('🍓')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🍓</button>
+          <button type="button" onclick="sendQuickEmoji('🌈')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🌈</button>
+          <button type="button" onclick="sendQuickEmoji('🥺')" class="text-xl hover:scale-125 active:scale-95 transition px-1">🥺</button>
+          <button type="button" onclick="sendQuickEmoji('👍')" class="text-xl hover:scale-125 active:scale-95 transition px-1">👍</button>
+        </div>
+
+        <!-- Thanh nhập tin nhắn + Gửi ảnh + Gửi file -->
+        <form id="messageForm" onsubmit="handleSendTextMessage(event)" class="p-3 bg-white border-t-2 border-pink-100 flex items-center gap-2 shrink-0">
+          <!-- Input ẩn chọn ảnh -->
+          <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageSelected(event)" />
+          <button type="button" onclick="document.getElementById('imageInput').click()" title="Gửi hình ảnh"
+            class="w-10 h-10 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center transition shrink-0 text-lg">
+            🖼️
+          </button>
+
+          <!-- Input ẩn chọn file đính kèm -->
+          <input type="file" id="fileInput" class="hidden" onchange="handleFileSelected(event)" />
+          <button type="button" onclick="document.getElementById('fileInput').click()" title="Gửi tệp tin"
+            class="w-10 h-10 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-600 flex items-center justify-center transition shrink-0 text-lg">
+            📎
+          </button>
+
+          <!-- Ô nhập văn bản -->
+          <input type="text" id="messageTextInput" autocomplete="off" placeholder="Viết gì đó thật vui nào... ✨"
+            class="flex-1 px-4 py-2.5 rounded-full bg-pink-50/70 focus:bg-white focus:ring-4 focus:ring-pink-400/20 border-2 border-pink-200 focus:border-pink-400 outline-none text-sm font-bold text-slate-800 placeholder-pink-300 transition min-w-0" />
+
+          <!-- Nút gửi -->
+          <button type="submit" title="Gửi tin nhắn"
+            class="w-11 h-10 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-95 active:scale-95 text-white flex items-center justify-center shadow-md shadow-pink-500/30 transition shrink-0 font-black">
+            ➤
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIC FIREBASE REALTIME DATABASE & APP NHẮN TIN                       -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase, ref, set, get, push, update, remove,
+      onValue, onChildAdded, off
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    // Cấu hình Firebase dự án của bạn
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQKrsf4BGtI8-PUB1oyp5wz-OpL11MP1A",
+      authDomain: "quanlykey-f0f93.firebaseapp.com",
+      databaseURL: "https://quanlykey-f0f93-default-rtdb.firebaseio.com",
+      projectId: "quanlykey-f0f93",
+      storageBucket: "quanlykey-f0f93.firebasestorage.app",
+      messagingSenderId: "430622101392",
+      appId: "1:430622101392:web:69c5f7ade5090dbfe12d15",
+      measurementId: "G-ZER47R9MH1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const SESSION_STORAGE_KEY = "chatxinh_messenger_session_v1";
+
+    // Trạng thái ứng dụng
+    const state = {
+      currentUser: null,       // { uid, phone, username, usernameLower }
+      allUsers: {},            // { [uid]: { uid, phone, username, online, lastSeen } }
+      friends: {},             // { [friendUid]: { since, friendName, friendPhone } }
+      friendRequests: {},      // { [senderUid]: { fromUid, fromName, fromPhone, status, ts } }
+      sentRequests: {},        // { [targetUid]: { toUid, status, ts } }
+      sidebarTab: "chats",     // "chats" | "requests" | "discover"
+      activeChatUid: null,     // uid người bạn đang mở chat
+      messagesUnsub: null,     // hàm hủy lắng nghe tin nhắn phòng hiện tại
+      renderedMsgIds: new Set()
+    };
+
+    // Chuẩn hóa số điện thoại để tìm kiếm và định danh nhất quán
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/\D/g, "").trim();
+    }
+
+    // Mã hóa mật khẩu đơn giản bằng SHA-256 (Web Crypto API)
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Tạo ID ổn định dựa trên số điện thoại (để tránh trùng tài khoản cùng SĐT)
+    function phoneToUid(phone) {
+      return "u_" + normalizePhone(phone);
+    }
+
+    // Tạo chatRoomId chung cho 2 người bạn bè
+    function getChatRoomId(uid1, uid2) {
+      return [uid1, uid2].sort().join("__");
+    }
+
+    // Lấy chữ cái đầu làm avatar
+    function getInitials(name) {
+      const clean = String(name || "U").trim();
+      return clean ? clean.charAt(0).toUpperCase() : "U";
+    }
+
+    // Hiển thị thông báo Toast
+    window.showToast = function(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        info: "bg-purple-700 text-white border-2 border-purple-300",
+        success: "bg-gradient-to-r from-pink-500 to-purple-500 text-white border-2 border-white",
+        error: "bg-rose-600 text-white border-2 border-rose-200"
+      };
+      const el = document.createElement("div");
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold flex items-center justify-between transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    };
+
+    // Chuyển đổi tab Đăng nhập / Đăng ký
+    window.switchAuthTab = function(tab) {
+      const loginTab = document.getElementById("tabLoginBtn");
+      const regTab = document.getElementById("tabRegisterBtn");
+      const loginForm = document.getElementById("loginForm");
+      const regForm = document.getElementById("registerForm");
+
+      if (tab === "login") {
+        loginTab.className = "py-2.5 text-sm font-extrabold rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm transition";
+        regTab.className = "py-2.5 text-sm font-extrabold rounded-xl text-pink-600 hover:text-pink-800 transition";
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+      } else {
+        regTab.className = "py-2.5 text-sm font-extrabold rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm transition";
+        loginTab.className = "py-2.5 text-sm font-extrabold rounded-xl text-pink-600 hover:text-pink-800 transition";
+        regForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+      }
+    };
+
+    // Xử lý Đăng Ký tài khoản mới
+    window.handleRegister = async function(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("regPhone").value.trim();
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+      const phone = normalizePhone(rawPhone);
+      if (phone.length < 8) {
+        return showToast("Vui lòng nhập số điện thoại hợp lệ (ít nhất 8 chữ số).", "error");
+      }
+      if (username.length < 2) {
+        return showToast("Tên đăng nhập phải có ít nhất 2 ký tự.", "error");
+      }
+      if (password !== confirmPassword) {
+        return showToast("Mật khẩu và xác nhận lại mật khẩu không khớp!", "error");
+      }
+
+      const btn = document.getElementById("registerSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang tạo tài khoản...";
+
+      try {
+        const uid = phoneToUid(phone);
+        const userRef = ref(db, `messenger_users/${uid}`);
+        const snap = await get(userRef);
+
+        if (snap.exists()) {
+          showToast("Số điện thoại này đã được đăng ký. Hãy chuyển sang Đăng nhập!", "error");
+          btn.disabled = false;
+          btn.textContent = "🎉 Tạo Tài Khoản & Bắt Đầu Tám";
+          return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const userData = {
+          uid,
+          phone,
+          username,
+          usernameLower: username.toLowerCase(),
+          passwordHash,
+          online: true,
+          lastSeen: Date.now(),
+          createdAt: Date.now()
+        };
+
+        await set(userRef, userData);
+        saveLocalSession(userData);
+        await enterMessenger(userData);
+        showToast(`Chào mừng ${username} đến với App Nhắn Tin! 🎉`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Lỗi kết nối Firebase Realtime Database. Kiểm tra Rules đọc/ghi!", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎉 Tạo Tài Khoản & Bắt Đầu Tám";
+      }
+    };
+
+    // Xử lý Đăng Nhập (kiểm tra SĐT hoặc tên đăng nhập, mật khẩu + xác nhận mật khẩu)
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const confirmPassword = document.getElementById("loginConfirmPassword").value;
+      const remember = document.getElementById("rememberSession").checked;
+
+      if (!identifier || !password || !confirmPassword) {
+        return showToast("Vui lòng điền đầy đủ thông tin đăng nhập.", "error");
+      }
+      if (password !== confirmPassword) {
+        return showToast("Mật khẩu và xác nhận lại mật khẩu không trùng khớp!", "error");
+      }
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang kiểm tra...";
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const cleanPhone = normalizePhone(identifier);
+        let matchedUser = null;
+
+        // 1. Thử tìm theo số điện thoại trước
+        if (cleanPhone.length >= 8) {
+          const snapByPhone = await get(ref(db, `messenger_users/${phoneToUid(cleanPhone)}`));
+          if (snapByPhone.exists()) {
+            matchedUser = snapByPhone.val();
+          }
+        }
+
+        // 2. Nếu chưa thấy, tìm theo tên đăng nhập
+        if (!matchedUser) {
+          const allSnap = await get(ref(db, "messenger_users"));
+          if (allSnap.exists()) {
+            const usersObj = allSnap.val();
+            const targetLower = identifier.toLowerCase();
+            for (const key in usersObj) {
+              const u = usersObj[key];
+              if ((u.username || "").toLowerCase() === targetLower || u.phone === cleanPhone) {
+                matchedUser = u;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!matchedUser) {
+          showToast("Không tìm thấy tài khoản. Hãy bấm tab Đăng ký mới nhé!", "error");
+          btn.disabled = false;
+          btn.textContent = "🚀 Vào App Nhắn Tin Ngay";
+          return;
+        }
+
+        if (matchedUser.passwordHash !== passwordHash) {
+          showToast("Mật khẩu không chính xác!", "error");
+          btn.disabled = false;
+          btn.textContent = "🚀 Vào App Nhắn Tin Ngay";
+          return;
+        }
+
+        await update(ref(db, `messenger_users/${matchedUser.uid}`), {
+          online: true,
+          lastSeen: Date.now()
+        });
+
+        if (remember) {
+          saveLocalSession(matchedUser);
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+
+        await enterMessenger(matchedUser);
+        showToast(`Yay! Chào mừng ${matchedUser.username} quay lại 💖`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Không thể đăng nhập. Vui lòng kiểm tra kết nối mạng và Firebase.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Vào App Nhắn Tin Ngay";
+      }
+    };
+
+    // Xử lý Đăng Ký tài khoản mới
+    window.handleRegister = async function(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("regPhone").value.trim();
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+      const phone = normalizePhone(rawPhone);
+      if (phone.length < 8) {
+        return showToast("Vui lòng nhập số điện thoại hợp lệ (ít nhất 8 chữ số).", "error");
+      }
+      if (username.length < 2) {
+        return showToast("Tên đăng nhập phải có ít nhất 2 ký tự.", "error");
+      }
+      if (password !== confirmPassword) {
+        return showToast("Mật khẩu và xác nhận lại mật khẩu không khớp!", "error");
+      }
+
+      const btn = document.getElementById("registerSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang tạo tài khoản...";
+
+      try {
+        const uid = phoneToUid(phone);
+        const userRef = ref(db, `messenger_users/${uid}`);
+        const snap = await get(userRef);
+
+        if (snap.exists()) {
+          showToast("Số điện thoại này đã được đăng ký. Hãy chuyển sang Đăng nhập!", "error");
+          btn.disabled = false;
+          btn.textContent = "Tạo Tài Khoản & Vào Chat";
+          return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const userData = {
+          uid,
+          phone,
+          username,
+          usernameLower: username.toLowerCase(),
+          passwordHash,
+          online: true,
+          lastSeen: Date.now(),
+          createdAt: Date.now()
+        };
+
+        await set(userRef, userData);
+        saveLocalSession(userData);
+        await enterMessenger(userData);
+        showToast(`Chào mừng ${username} đến với ChatXinh Messenger!`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Lỗi kết nối Firebase Realtime Database. Kiểm tra Rules đọc/ghi!", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tạo Tài Khoản & Vào Chat";
+      }
+    };
+
+    // Xử lý Đăng Nhập (kiểm tra SĐT hoặc tên đăng nhập, mật khẩu + xác nhận mật khẩu)
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const confirmPassword = document.getElementById("loginConfirmPassword").value;
+      const remember = document.getElementById("rememberSession").checked;
+
+      if (!identifier || !password || !confirmPassword) {
+        return showToast("Vui lòng điền đầy đủ thông tin đăng nhập.", "error");
+      }
+      if (password !== confirmPassword) {
+        return showToast("Mật khẩu và xác nhận lại mật khẩu không trùng khớp!", "error");
+      }
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang kiểm tra...";
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const cleanPhone = normalizePhone(identifier);
+        let matchedUser = null;
+
+        // 1. Thử tìm theo số điện thoại trước
+        if (cleanPhone.length >= 8) {
+          const snapByPhone = await get(ref(db, `messenger_users/${phoneToUid(cleanPhone)}`));
+          if (snapByPhone.exists()) {
+            matchedUser = snapByPhone.val();
+          }
+        }
+
+        // 2. Nếu chưa thấy, tìm theo tên đăng nhập
+        if (!matchedUser) {
+          const allSnap = await get(ref(db, "messenger_users"));
+          if (allSnap.exists()) {
+            const usersObj = allSnap.val();
+            const targetLower = identifier.toLowerCase();
+            for (const key in usersObj) {
+              const u = usersObj[key];
+              if ((u.username || "").toLowerCase() === targetLower || u.phone === cleanPhone) {
+                matchedUser = u;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!matchedUser) {
+          showToast("Không tìm thấy tài khoản. Hãy bấm tab Đăng ký mới nhé!", "error");
+          btn.disabled = false;
+          btn.textContent = "Vào Messenger Ngay";
+          return;
+        }
+
+        if (matchedUser.passwordHash !== passwordHash) {
+          showToast("Mật khẩu không chính xác!", "error");
+          btn.disabled = false;
+          btn.textContent = "Vào Messenger Ngay";
+          return;
+        }
+
+        await update(ref(db, `messenger_users/${matchedUser.uid}`), {
+          online: true,
+          lastSeen: Date.now()
+        });
+
+        if (remember) {
+          saveLocalSession(matchedUser);
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+
+        await enterMessenger(matchedUser);
+        showToast(`Đăng nhập thành công! Xin chào ${matchedUser.username}`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Không thể đăng nhập. Vui lòng kiểm tra kết nối mạng và Firebase.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Vào Messenger Ngay";
+      }
+    };
+
+    // Lưu phiên vào localStorage để lần sau mở lại tự vào thẳng
+    function saveLocalSession(user) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+        uid: user.uid,
+        phone: user.phone,
+        username: user.username
+      }));
+    }
+
+    // Đăng xuất
+    window.handleLogout = async function() {
+      if (state.currentUser) {
+        update(ref(db, `messenger_users/${state.currentUser.uid}`), {
+          online: false,
+          lastSeen: Date.now()
+        }).catch(() => {});
+      }
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      if (state.messagesUnsub) {
+        state.messagesUnsub();
+        state.messagesUnsub = null;
+      }
+      state.currentUser = null;
+      state.activeChatUid = null;
+      document.getElementById("messengerScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginConfirmPassword").value = "";
+      showToast("Đã đăng xuất tài khoản.", "info");
+    };
+
+    // Vào giao diện chính & đăng ký lắng nghe thời gian thực
+    async function enterMessenger(user) {
+      state.currentUser = user;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("messengerScreen").classList.remove("hidden");
+
+      document.getElementById("myAvatar").textContent = getInitials(user.username);
+      document.getElementById("myDisplayName").textContent = user.username;
+      document.getElementById("myDisplayPhone").textContent = user.phone;
+
+      // 1. Lắng nghe tất cả người dùng (để tìm kiếm theo tên / SĐT & xem trạng thái online)
+      onValue(ref(db, "messenger_users"), (snap) => {
+        state.allUsers = snap.val() || {};
+        renderSidebarLists();
+        updateActiveChatHeader();
+      });
+
+      // 2. Lắng nghe danh sách bạn bè đã đồng ý
+      onValue(ref(db, `messenger_friends/${user.uid}`), (snap) => {
+        state.friends = snap.val() || {};
+        const count = Object.keys(state.friends).length;
+        document.getElementById("friendCountBadge").textContent = count;
+        renderSidebarLists();
+        updateActiveChatHeader();
+      });
+
+      // 3. Lắng nghe lời mời kết bạn gửi tới mình (chờ mình đồng ý)
+      onValue(ref(db, `messenger_requests/${user.uid}`), (snap) => {
+        const rawReqs = snap.val() || {};
+        const pending = {};
+        for (const senderId in rawReqs) {
+          if (rawReqs[senderId].status === "pending") {
+            pending[senderId] = rawReqs[senderId];
+          }
+        }
+        state.friendRequests = pending;
+        const pendingCount = Object.keys(pending).length;
+        const badge = document.getElementById("incomingCountBadge");
+        if (pendingCount > 0) {
+          badge.textContent = pendingCount;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+        renderSidebarLists();
+      });
+
+      // 4. Lắng nghe các lời mời kết bạn mình đã gửi đi
+      onValue(ref(db, `messenger_sent_requests/${user.uid}`), (snap) => {
+        state.sentRequests = snap.val() || {};
+        renderSidebarLists();
+      });
+    }
+
+    // Chuyển tab bên thanh trái
+    window.switchSidebarTab = function(tab) {
+      state.sidebarTab = tab;
+      const tabs = ["chats", "requests", "discover"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`nav${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        if (t === tab) {
+          btn.className = "py-2 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm flex items-center justify-center gap-1 transition";
+        } else {
+          btn.className = "py-2 rounded-2xl text-xs font-extrabold bg-white text-pink-600 border border-pink-100 hover:bg-pink-50 flex items-center justify-center gap-1 transition";
+        }
+      });
+      renderSidebarLists();
+    };
+
+    window.clearSearch = function() {
+      const input = document.getElementById("globalSearchInput");
+      input.value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderSidebarLists();
+    };
+
+    // Render danh sách Bạn bè / Lời mời / Tìm kiếm người dùng
+    window.renderSidebarLists = function() {
+      if (!state.currentUser) return;
+      const area = document.getElementById("sidebarScrollArea");
+      const searchInput = document.getElementById("globalSearchInput");
+      const rawQuery = searchInput.value.trim();
+      const queryLower = rawQuery.toLowerCase();
+      const queryDigits = normalizePhone(rawQuery);
+
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !rawQuery);
+
+      const matchesSearch = (u) => {
+        if (!rawQuery) return true;
+        const nameMatch = (u.username || "").toLowerCase().includes(queryLower);
+        const phoneMatch = queryDigits.length > 0 && (u.phone || "").includes(queryDigits);
+        return nameMatch || phoneMatch;
+      };
+
+      // Nếu người dùng đang gõ tìm kiếm ở thanh tìm kiếm chính -> hiển thị kết quả tìm kiếm toàn hệ thống + bạn bè khớp
+      if (rawQuery) {
+        const candidates = Object.values(state.allUsers)
+          .filter(u => u.uid !== state.currentUser.uid && matchesSearch(u));
+
+        if (candidates.length === 0) {
+          area.innerHTML = `
+            <div class="text-center py-10 px-4">
+              <p class="text-sm font-bold text-slate-600">Không tìm thấy người dùng nào</p>
+              <p class="text-xs text-slate-400 mt-1">Thử tìm bằng tên đăng nhập hoặc số điện thoại khác</p>
+            </div>`;
+          return;
+        }
+
+        area.innerHTML = `<div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Kết quả tìm kiếm (${candidates.length})</div>`;
+        candidates.forEach(u => area.appendChild(createUserRelationRow(u)));
+        return;
+      }
+
+      // Tab 1: Danh sách bạn bè (mở khung chat khi bấm)
+      if (state.sidebarTab === "chats") {
+        const friendIds = Object.keys(state.friends);
+        if (friendIds.length === 0) {
+          area.innerHTML = `
+            <div class="text-center py-10 px-4">
+              <p class="text-sm font-bold text-slate-700">Chưa có bạn bè nào</p>
+              <p class="text-xs text-slate-400 mt-1">Bấm tab "Tìm người" hoặc nhập tên / SĐT ở trên để gửi lời mời kết bạn nhé!</p>
+            </div>`;
+          return;
+        }
+
+        friendIds.forEach(fUid => {
+          const friendProfile = state.allUsers[fUid] || {
+            uid: fUid,
+            username: state.friends[fUid].friendName || "Bạn bè",
+            phone: state.friends[fUid].friendPhone || "",
+            online: false
+          };
+          const isSelected = state.activeChatUid === fUid;
+          const row = document.createElement("button");
+          row.type = "button";
+          row.onclick = () => openChatWith(fUid);
+          row.className = `w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition border-2 ${
+            isSelected ? "bg-pink-100/80 border-pink-300 text-pink-900 shadow-sm" : "bg-white/80 border-transparent hover:border-pink-200 hover:bg-white text-slate-800"
+          }`;
+          row.innerHTML = `
+            <div class="relative shrink-0">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-400 to-amber-300 text-white font-black flex items-center justify-center text-base border-2 border-white shadow-sm">
+                ${getInitials(friendProfile.username)}
+              </div>
+              ${friendProfile.online ? `<span class="w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-white absolute -bottom-0.5 -right-0.5"></span>` : ""}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm truncate">${escapeHtml(friendProfile.username)}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${friendProfile.online ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"}">
+                  ${friendProfile.online ? "Online ✨" : "Offline"}
+                </span>
+              </div>
+              <p class="text-xs text-pink-500 font-semibold truncate mt-0.5">${escapeHtml(friendProfile.phone || "Nhấn để trò chuyện")}</p>
+            </div>
+          `;
+          area.appendChild(row);
+        });
+        return;
+      }
+
+      // Tab 2: Lời mời kết bạn đang chờ đồng ý
+      if (state.sidebarTab === "requests") {
+        const reqList = Object.values(state.friendRequests);
+        if (reqList.length === 0) {
+          area.innerHTML = `
+            <div class="text-center py-10 px-4">
+              <p class="text-sm font-extrabold text-pink-600">Chưa có lời mời kết bạn mới 💌</p>
+              <p class="text-xs text-slate-400 font-semibold mt-1">Khi có ai đó muốn kết bạn, bạn có thể bấm Đồng ý tại đây nhé!</p>
+            </div>`;
+          return;
+        }
+
+        reqList.forEach(req => {
+          const sender = state.allUsers[req.fromUid] || {
+            uid: req.fromUid,
+            username: req.fromName || "Người dùng",
+            phone: req.fromPhone || ""
+          };
+          const card = document.createElement("div");
+          card.className = "p-3 rounded-2xl bg-white border-2 border-pink-100 shadow-sm flex items-center justify-between gap-2";
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 text-white font-black flex items-center justify-center shrink-0">
+                ${getInitials(sender.username)}
+              </div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm text-slate-800 truncate">${escapeHtml(sender.username)}</p>
+                <p class="text-xs text-pink-500 font-semibold truncate">${escapeHtml(sender.phone || "")}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="acceptFriendRequest('${sender.uid}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-extrabold shadow-sm transition">
+                Đồng ý 💖
+              </button>
+              <button onclick="rejectFriendRequest('${sender.uid}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-600 text-xs font-extrabold transition">
+                Từ chối
+              </button>
+            </div>
+          `;
+          area.appendChild(card);
+        });
+        return;
+      }
+
+      // Tab 3: Khám phá / Tất cả người dùng trên hệ thống
+      const others = Object.values(state.allUsers).filter(u => u.uid !== state.currentUser.uid);
+      if (others.length === 0) {
+        area.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <p class="text-sm font-bold text-slate-700">Chưa có thành viên nào khác</p>
+            <p class="text-xs text-slate-400 mt-1">Hãy mở thêm tab/thiết bị khác và đăng ký tài khoản để kết bạn nhé!</p>
+          </div>`;
+        return;
+      }
+      others.forEach(u => area.appendChild(createUserRelationRow(u)));
+    };
+
+    // Tạo dòng hiển thị quan hệ với 1 người dùng (Đã là bạn / Đang chờ / Gửi lời mời / Đồng ý)
+    function createUserRelationRow(targetUser) {
+      const myUid = state.currentUser.uid;
+      const tUid = targetUser.uid;
+      const isFriend = !!state.friends[tUid];
+      const sentPending = state.sentRequests[tUid]?.status === "pending";
+      const receivedPending = !!state.friendRequests[tUid];
+
+      const row = document.createElement("div");
+      row.className = "flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-pink-100 transition";
+
+      let actionHtml = "";
+      if (isFriend) {
+        actionHtml = `
+          <button onclick="openChatWith('${tUid}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 hover:bg-emerald-200 text-xs font-extrabold transition shrink-0">
+            💬 Nhắn tin
+          </button>`;
+      } else if (receivedPending) {
+        actionHtml = `
+          <button onclick="acceptFriendRequest('${tUid}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-extrabold transition shrink-0">
+            Đồng ý 💖
+          </button>`;
+      } else if (sentPending) {
+        actionHtml = `
+          <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold shrink-0">
+            ⏳ Đang chờ
+          </span>`;
+      } else {
+        actionHtml = `
+          <button onclick="sendFriendRequest('${tUid}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+            ➕ Kết bạn
+          </button>`;
+      }
+
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-pink-500 text-white font-black flex items-center justify-center shrink-0">
+            ${getInitials(targetUser.username)}
+          </div>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm text-slate-800 truncate">${escapeHtml(targetUser.username)}</p>
+            <p class="text-xs text-pink-500 font-semibold truncate">${escapeHtml(targetUser.phone || "")}</p>
+          </div>
+        </div>
+        ${actionHtml}
+      `;
+      return row;
+    }
+
+    // Gửi lời mời kết bạn (không giới hạn số lượng)
+    window.sendFriendRequest = async function(targetUid) {
+      if (!state.currentUser || targetUid === state.currentUser.uid) return;
+      const me = state.currentUser;
+      const target = state.allUsers[targetUid];
+      if (!target) return;
+
+      try {
+        await set(ref(db, `messenger_requests/${targetUid}/${me.uid}`), {
+          fromUid: me.uid,
+          fromName: me.username,
+          fromPhone: me.phone,
+          status: "pending",
+          ts: Date.now()
+        });
+        await set(ref(db, `messenger_sent_requests/${me.uid}/${targetUid}`), {
+          toUid: targetUid,
+          toName: target.username,
+          status: "pending",
+          ts: Date.now()
+        });
+        showToast(`Đã gửi lời mời kết bạn tới ${target.username}. Chờ đồng ý!`, "success");
+      } catch (err) {
+        showToast("Không thể gửi lời mời kết bạn.", "error");
+      }
+    };
+
+    // Đồng ý lời mời kết bạn -> mở khóa nhắn tin 2 chiều
+    window.acceptFriendRequest = async function(senderUid) {
+      if (!state.currentUser) return;
+      const me = state.currentUser;
+      const sender = state.allUsers[senderUid] || { username: "Bạn bè", phone: "" };
+
+      try {
+        const now = Date.now();
+        await set(ref(db, `messenger_friends/${me.uid}/${senderUid}`), {
+          since: now,
+          friendName: sender.username,
+          friendPhone: sender.phone
+        });
+        await set(ref(db, `messenger_friends/${senderUid}/${me.uid}`), {
+          since: now,
+          friendName: me.username,
+          friendPhone: me.phone
+        });
+        await remove(ref(db, `messenger_requests/${me.uid}/${senderUid}`));
+        await update(ref(db, `messenger_sent_requests/${senderUid}/${me.uid}`), {
+          status: "accepted",
+          ts: now
+        });
+
+        showToast(`Hai bạn đã trở thành bạn bè! Có thể nhắn tin ngay.`, "success");
+        openChatWith(senderUid);
+      } catch (err) {
+        showToast("Lỗi khi đồng ý kết bạn.", "error");
+      }
+    };
+
+    // Từ chối lời mời kết bạn
+    window.rejectFriendRequest = async function(senderUid) {
+      if (!state.currentUser) return;
+      const me = state.currentUser;
+      try {
+        await remove(ref(db, `messenger_requests/${me.uid}/${senderUid}`));
+        await update(ref(db, `messenger_sent_requests/${senderUid}/${me.uid}`), {
+          status: "rejected",
+          ts: Date.now()
+        });
+        showToast("Đã từ chối lời mời kết bạn.", "info");
+      } catch (err) {
+        showToast("Không thể xử lý thao tác.", "error");
+      }
+    };
+
+    // Mở khung chat 1-1 (chỉ cho phép khi đã là bạn bè)
+    window.openChatWith = function(friendUid) {
+      if (!state.currentUser) return;
+      if (!state.friends[friendUid]) {
+        return showToast("Hai người cần đồng ý kết bạn trước mới có thể nhắn tin!", "error");
+      }
+
+      state.activeChatUid = friendUid;
+      state.renderedMsgIds.clear();
+
+      document.getElementById("emptyChatState").classList.add("hidden");
+      document.getElementById("activeChatBox").classList.remove("hidden");
+      document.getElementById("activeChatBox").classList.add("flex");
+
+      // Trên điện thoại: ẩn sidebar để hiển thị toàn màn hình chat
+      if (window.innerWidth < 768) {
+        document.getElementById("sidebarPanel").classList.add("hidden");
+        document.getElementById("chatPanel").classList.remove("hidden");
+        document.getElementById("chatPanel").classList.add("flex");
+      }
+
+      updateActiveChatHeader();
+      renderSidebarLists();
+
+      const msgContainer = document.getElementById("messagesContainer");
+      msgContainer.innerHTML = "";
+
+      if (state.messagesUnsub) {
+        state.messagesUnsub();
+        state.messagesUnsub = null;
+      }
+
+      const roomId = getChatRoomId(state.currentUser.uid, friendUid);
+      const msgsRef = ref(db, `messenger_messages/${roomId}`);
+
+      const handleNewMsg = (snap) => {
+        const msg = snap.val();
+        if (!msg || !msg.id || state.renderedMsgIds.has(msg.id)) return;
+        state.renderedMsgIds.add(msg.id);
+        appendMessageBubble(msg);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      };
+
+      onChildAdded(msgsRef, handleNewMsg);
+      state.messagesUnsub = () => off(msgsRef, "child_added", handleNewMsg);
+    };
+
+    // Quay lại danh sách bạn bè trên điện thoại
+    window.closeMobileChat = function() {
+      document.getElementById("chatPanel").classList.add("hidden");
+      document.getElementById("chatPanel").classList.remove("flex");
+      document.getElementById("sidebarPanel").classList.remove("hidden");
+    };
+
+    function updateActiveChatHeader() {
+      if (!state.activeChatUid) return;
+      const partner = state.allUsers[state.activeChatUid] || {
+        username: state.friends[state.activeChatUid]?.friendName || "Bạn bè",
+        phone: state.friends[state.activeChatUid]?.friendPhone || "",
+        online: false
+      };
+
+      document.getElementById("chatPartnerAvatar").textContent = getInitials(partner.username);
+      document.getElementById("chatPartnerName").textContent = partner.username;
+      document.getElementById("chatPartnerOnlineDot").classList.toggle("hidden", !partner.online);
+      document.getElementById("chatPartnerSub").textContent = partner.online
+        ? `Đang hoạt động • ${partner.phone || ""}`
+        : `Ngoại tuyến • ${partner.phone || ""}`;
+    }
+
+    // Gửi tin nhắn văn bản
+    window.handleSendTextMessage = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById("messageTextInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await pushMessageToRoom({ type: "text", text });
+    };
+
+    // Gửi emoji nhanh
+    window.sendQuickEmoji = async function(emoji) {
+      await pushMessageToRoom({ type: "text", text: emoji });
+    };
+
+    // Gửi hình ảnh (nén gọn kích thước qua Canvas để truyền mượt trên Realtime Database)
+    window.handleImageSelected = function(e) {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        return showToast("Vui lòng chọn tệp hình ảnh hợp lệ.", "error");
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 900;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+
+          if (compressedDataUrl.length > 2_500_000) {
+            return showToast("Ảnh quá lớn, hãy chọn ảnh nhẹ hơn.", "error");
+          }
+
+          await pushMessageToRoom({
+            type: "image",
+            fileName: file.name,
+            dataUrl: compressedDataUrl
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Gửi tệp tin đính kèm (tên file, kích thước, tải xuống được)
+    window.handleFileSelected = function(e) {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+
+      // Giới hạn ~1.8MB để đảm bảo truyền ổn định qua Realtime Database
+      if (file.size > 1_800_000) {
+        return showToast("Tệp tin vượt quá 1.8MB. Hãy chọn file nhỏ hơn nhé!", "error");
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        await pushMessageToRoom({
+          type: "file",
+          fileName: file.name,
+          fileSize: formatFileSize(file.size),
+          mimeType: file.type || "application/octet-stream",
+          dataUrl: ev.target.result
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // Ghi tin nhắn lên Firebase Realtime Database
+    async function pushMessageToRoom(payload) {
+      if (!state.currentUser || !state.activeChatUid) return;
+      if (!state.friends[state.activeChatUid]) {
+        return showToast("Chỉ bạn bè đã đồng ý mới có thể nhắn tin cho nhau.", "error");
+      }
+
+      const roomId = getChatRoomId(state.currentUser.uid, state.activeChatUid);
+      const msgsRef = ref(db, `messenger_messages/${roomId}`);
+      const newRef = push(msgsRef);
+
+      const messageObj = {
+        id: newRef.key,
+        senderId: state.currentUser.uid,
+        senderName: state.currentUser.username,
+        receiverId: state.activeChatUid,
+        ts: Date.now(),
+        status: "Đã gửi",
+        ...payload
+      };
+
+      try {
+        await set(newRef, messageObj);
+      } catch (err) {
+        console.error(err);
+        showToast("Gửi tin nhắn thất bại. Kiểm tra kết nối mạng!", "error");
+      }
+    }
+
+    // Hiển thị bong bóng tin nhắn (văn bản, ảnh, hoặc file tải xuống)
+    function appendMessageBubble(msg) {
+      const container = document.getElementById("messagesContainer");
+      const isMine = msg.senderId === state.currentUser.uid;
+      const timeStr = new Date(msg.ts || Date.now()).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const wrapper = document.createElement("div");
+      wrapper.className = `flex flex-col ${isMine ? "items-end" : "items-start"}`;
+
+      let contentHtml = "";
+      if (msg.type === "image") {
+        contentHtml = `
+          <div class="p-1.5 rounded-2xl ${isMine ? "msg-bubble-out" : "msg-bubble-in"} shadow-sm max-w-[75vw] sm:max-w-xs">
+            <img src="${msg.dataUrl}" alt="${escapeHtml(msg.fileName || "Ảnh")}"
+              class="rounded-xl max-h-64 w-auto object-cover cursor-pointer"
+              onclick="window.open('${msg.dataUrl}', '_blank')" />
+          </div>`;
+      } else if (msg.type === "file") {
+        contentHtml = `
+          <a href="${msg.dataUrl}" download="${escapeHtml(msg.fileName || "file")}"
+            class="flex items-center gap-3 px-4 py-3 rounded-2xl ${isMine ? "msg-bubble-out" : "msg-bubble-in"} shadow-sm max-w-[80vw] sm:max-w-xs hover:opacity-95 transition">
+            <div class="w-10 h-10 rounded-xl ${isMine ? "bg-white/20 text-white" : "bg-blue-100 text-blue-600"} flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold truncate">${escapeHtml(msg.fileName || "Tệp tin")}</p>
+              <p class="text-[11px] ${isMine ? "text-blue-100" : "text-slate-500"}">${escapeHtml(msg.fileSize || "")} • Nhấn để tải</p>
+            </div>
+          </a>`;
+      } else {
+        const isSingleEmoji = /^(\p{Emoji_Presentation}|\p{Extended_Pictographic}){1,2}$/u.test((msg.text || "").trim());
+        if (isSingleEmoji) {
+          contentHtml = `<div class="text-4xl leading-snug px-1 py-0.5">${escapeHtml(msg.text)}</div>`;
+        } else {
+          contentHtml = `
+            <div class="px-4 py-2.5 rounded-2xl ${isMine ? "msg-bubble-out" : "msg-bubble-in"} shadow-sm max-w-[78vw] sm:max-w-md text-sm font-medium whitespace-pre-wrap break-words">
+              ${escapeHtml(msg.text || "")}
+            </div>`;
+        }
+      }
+
+      wrapper.innerHTML = `
+        ${contentHtml}
+        <div class="flex items-center gap-1.5 mt-1 px-1 text-[10px] text-slate-400 font-medium">
+          <span>${timeStr}</span>
+          ${isMine ? `<span>• ${escapeHtml(msg.status || "Đã gửi")}</span>` : ""}
+        </div>
+      `;
+
+      container.appendChild(wrapper);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Tự động khôi phục phiên đăng nhập từ localStorage nếu đã lưu trước đó
+    async function restoreSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.uid) return;
+
+        const snap = await get(ref(db, `messenger_users/${saved.uid}`));
+        if (snap.exists()) {
+          const userData = snap.val();
+          await update(ref(db, `messenger_users/${userData.uid}`), {
+            online: true,
+            lastSeen: Date.now()
+          });
+          await enterMessenger(userData);
+        }
+      } catch (err) {
+        console.log("Chưa có phiên lưu hợp lệ:", err);
+      }
+    }
+
+    restoreSavedSession();
+  </script>
+</body>
+</html>
